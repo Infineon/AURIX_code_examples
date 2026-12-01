@@ -21,7 +21,7 @@ all of that lives on the TriCore&trade;.
 | | |
 | --- | --- |
 | Core | PPU (ARC EV) |
-| Toolchain | ARC-LLVM clang 21, bundled with ACS, not Synopsys MetaWare |
+| Toolchain | ARC-LLVM clang 21, bundled with ACS, not the MetaWare toolchain |
 | Artifact | *Debug/illd_tc4d7_acs_deepcraft_ml_profiler_PPU.elf* |
 | Needed when | *APP_INFER* is *APP_INFER_PPU* |
 
@@ -29,6 +29,8 @@ With *APP_INFER_TRICORE* this image is not required at all — CPU0 then runs th
 model itself and the PPU stays idle.
 
 ## Implementation
+
+The TriCore&trade; project is described in its own [README](../illd_tc4d7_acs_deepcraft_ml_profiler_TC4/README.md).
 
 ### Project structure
 

@@ -6,7 +6,9 @@ The firmware speaks the Imagimob/DEEPCRAFT streaming protocol (length-delimited
 protobuf) over ASCLIN0 as a raw serial stream. It sends nothing until the host
 asks, so this tool actively sends a BoardCapabilitiesRequest and reads the reply
 to confirm the board is alive on a given port/baud - useful when the device does
-not show up in DEEPCRAFT Studio.
+not show up in DEEPCRAFT Studio. It can also run one inference (infer), a
+throughput stress test (bench), and a raw link-integrity test (linktest) against
+a firmware built with APP_UART_LINKTEST=1.
 
 Requires: pyserial  ->  pip install pyserial
 
@@ -15,6 +17,9 @@ Examples:
     python streaming_probe.py probe --port COM7 --baud 3000000
     python streaming_probe.py scan                       # every port, default baud
     python streaming_probe.py scan --baud 3000000,921600,115200
+    python streaming_probe.py infer --port COM7 --input random
+    python streaming_probe.py bench --port COM7 --count 300
+    python streaming_probe.py linktest --port COM7     # APP_UART_LINKTEST=1 firmware
 """
 
 import argparse
@@ -31,6 +36,9 @@ except ImportError:
 
 DEFAULT_BAUD = 3000000
 DEFAULT_TCP_PORT = 14325
+# Pause before retrying a lost request: longer than the firmware's inter-byte
+# timeout (APP_UART_RX_TIMEOUT_MS, 100 ms) so it has aborted and resynchronised.
+RESYNC_PAUSE = 0.25
 
 
 class TcpTransport:
@@ -351,23 +359,6 @@ def _drain_raw(ser, secs):
     return bytes(buf)
 
 
-def _iter_messages(buf):
-    """Yield decoded length-delimited messages from a raw byte stream."""
-    p = 0
-    while p < len(buf):
-        try:
-            mlen, j = uvarint(buf, p)
-        except IndexError:
-            break
-        if mlen == 0:            # zero-length filler; skip
-            p = j
-            continue
-        if j + mlen > len(buf):
-            break
-        yield parse_fields(buf[j:j + mlen])
-        p = j + mlen
-
-
 def discover_model(cap_response: bytes):
     """From a Response(BoardCapabilitiesResponse), return the MODEL device info:
     device_id and its input/output streams (id, datatype, element count)."""
@@ -503,36 +494,27 @@ def cmd_infer(args) -> int:
         time.sleep(0.1)
         ser.reset_input_buffer()
 
-        # 4. Send one input window, then push the bridge tail.
-        ser.write(build_datachunk(dev, in_s["id"], 1, 0, payload))
-        ser.flush()
-
-        # The Infineon DAS virtual-COM bridge withholds the final partial USB
-        # packet of a host->device transfer until enough further data arrives to
-        # complete a packet, which would otherwise leave the DataChunk's tail
-        # stuck in the bridge. Push it out with a run of zero bytes larger than a
-        # USB packet (each decodes as a harmless zero-length request firmware-side).
-        # Not needed (and harmful) over TCP: the extra bytes would be parsed as
-        # bogus requests and drop the connection.
-        if not getattr(args, "tcp", None):
-            ser.write(b"\x00" * 2048)
-            ser.flush()
-
-        # 5. Collect and decode the reply.
-        raw = _drain_raw(ser, max(args.timeout, 3.0))
+        # 4. Send one input window and collect the output. If a request is
+        #    damaged on the wire the firmware aborts it after its inter-byte
+        #    timeout (APP_UART_RX_TIMEOUT_MS) and resynchronises once the line is
+        #    idle, so a retry after a short pause recovers the session.
+        pad = 0 if getattr(args, "tcp", None) else args.pad
+        chunk = build_datachunk(dev, in_s["id"], 1, 0, payload) + b"\x00" * pad
         result = None
-        for fields in _iter_messages(raw):
-            if 4 in fields:                        # Response.data (DataChunk)
-                dc = parse_fields(fields[4][0][1])
-                if _first_varint(dc, 1) == dev:
-                    result = _first_len(dc, 5)     # DataChunk.payload
-                    break
-            elif 3 in fields:                      # Response.error
-                err = parse_fields(fields[3][0][1])
-                print(f"Device returned error: code={_first_varint(err, 1)} "
-                      f"msg={_first_len(err, 2).decode('ascii', 'replace')}")
+        leftover = b""
+        for attempt in range(args.retries + 1):
+            if attempt:
+                print(f"No output; retrying ({attempt}/{args.retries}) after resync pause...")
+                time.sleep(RESYNC_PAUSE)
+                ser.reset_input_buffer()
+                leftover = b""
+            ser.write(chunk)
+            ser.flush()
+            result, leftover = _read_model_output(ser, dev, args.timeout, leftover)
+            if result is not None:
+                break
 
-        # 6. Stop the device.
+        # 5. Stop the device.
         ser.write(build_stop(dev))
         ser.flush()
 
@@ -591,7 +573,8 @@ def cmd_bench(args) -> int:
     except (OSError, ValueError, serial.SerialException) as exc:
         print(f"Cannot open {transport_label(args)}: {exc}")
         return 2
-    # Over TCP the DAS bridge quirks don't apply, so no flush pad is needed.
+    # The optional zero pad is a serial-only diagnostic; over TCP it would be
+    # parsed as bogus requests.
     pad = 0 if getattr(args, "tcp", None) else args.pad
 
     with ser:
@@ -633,9 +616,7 @@ def cmd_bench(args) -> int:
 
         # 2. Inference throughput (sequential request/response). The firmware
         #    processes one inference at a time (single input slot), so requests
-        #    are sent one at a time. Each input carries a flush pad so the bridge
-        #    delivers its final partial packet immediately; the small output is
-        #    returned via the bridge's device->host flush.
+        #    are sent one at a time.
         payload = struct.pack("<" + in_char * in_s["count"], *([0.0] * in_s["count"]))
         chunk = build_datachunk(dev, in_s["id"], 1, 0, payload) + b"\x00" * pad
 
@@ -645,26 +626,26 @@ def cmd_bench(args) -> int:
 
         n = args.count
         errors = 0
+        retries = 0
         lats = []
-        pokes = 0
         leftover = b""
         t_start = time.perf_counter()
         for _ in range(n):
             ta = time.perf_counter()
-            ser.write(chunk)
-            ser.flush()
-            # First try: the bridge often delivers the output on its own latency
-            # flush within ~compute time.
-            out, leftover = _read_model_output(ser, dev, 0.25, leftover)
-            if out is None:
-                # The output's final partial packet is stuck in the bridge. By now
-                # the device has produced it, so a capabilities "poke" generates
-                # device->host traffic that flushes the withheld output tail. The
-                # poke itself is padded so it isn't withheld host->device.
-                pokes += 1
-                ser.write(build_capabilities_request(-1) + b"\x00" * pad)
+            out = None
+            for attempt in range(args.retries + 1):
+                if attempt:
+                    # Lost/damaged request or reply: wait out the firmware's
+                    # inter-byte timeout so it resynchronises, then resend.
+                    retries += 1
+                    time.sleep(RESYNC_PAUSE)
+                    ser.reset_input_buffer()
+                    leftover = b""
+                ser.write(chunk)
                 ser.flush()
                 out, leftover = _read_model_output(ser, dev, args.timeout, leftover)
+                if out is not None:
+                    break
             tb = time.perf_counter()
             if out is None:
                 errors += 1
@@ -676,8 +657,7 @@ def cmd_bench(args) -> int:
         ser.write(build_stop(dev)); ser.flush()
 
         ok = len(lats)
-        print(f"\nInference (sequential): {ok}/{n} ok, {errors} timeout(s), "
-              f"{pokes} bridge-flush poke(s)")
+        print(f"\nInference (sequential): {ok}/{n} ok, {errors} failed, {retries} retry(ies)")
         if ok:
             lats.sort()
             med = lats[ok // 2]
@@ -691,6 +671,138 @@ def cmd_bench(args) -> int:
             print(f"  input up-link      = {in_bytes / med / 1e3:.1f} KB/s")
     return 0 if errors == 0 else 2
 
+
+def _read_exact(ser, n, timeout):
+    """Read exactly n bytes or return what arrived before the timeout."""
+    deadline = time.monotonic() + timeout
+    buf = bytearray()
+    while len(buf) < n and time.monotonic() < deadline:
+        buf.extend(ser.read(n - len(buf)))
+    return bytes(buf)
+
+
+def write_paced(ser, data, chunk=0, gap=0.0):
+    """Write data in chunks of `chunk` bytes with `gap` seconds between them
+    (chunk=0: one write). Pacing keeps bursts within what a USB-UART bridge
+    without flow control can forward."""
+    if not chunk or chunk >= len(data):
+        ser.write(data)
+    else:
+        for i in range(0, len(data), chunk):
+            ser.write(data[i:i + chunk])
+            ser.flush()
+            if gap:
+                time.sleep(gap)
+    ser.flush()
+
+
+# --------------------------------------------------------------------------- #
+# linktest: raw link integrity against an APP_UART_LINKTEST firmware build
+# --------------------------------------------------------------------------- #
+LINKTEST_HDR = 30
+
+
+LT_ECHO, LT_BAUD, LT_INFO = 0x01, 0x02, 0x04
+
+
+def _lt_frame(ser, flags, payload, timeout, pad=0, chunk=0, gap=0.0):
+    """Send one link-test frame; return (status, got, csum, skipped, counters,
+    data) or None if no response header arrived."""
+    import struct
+    n = len(payload)
+    write_paced(ser, bytes([0xA5, flags, n & 0xFF, n >> 8]) + payload + b"\x00" * pad, chunk, gap)
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if ser.read(1) == b"\x5a":
+            hdr = b"\x5a" + _read_exact(ser, LINKTEST_HDR - 1, timeout)
+            if len(hdr) != LINKTEST_HDR:
+                return None
+            status, got, csum, skp, fe, pe, hwo, swo = struct.unpack("<BHIIIIII", hdr[1:28])
+            data = _read_exact(ser, got, timeout) if flags & (LT_ECHO | LT_INFO) else b""
+            return status, got, csum, skp, (fe, pe, hwo, swo), data
+    return None
+
+
+def cmd_linktest(args) -> int:
+    """Measure byte loss/corruption per direction. Needs firmware built with
+    APP_UART_LINKTEST=1 (framed echo/checksum loop instead of the protocol).
+    --bauds switches the firmware and the host to each rate in turn (the
+    firmware starts at --baud, i.e. APP_STREAM_UART_BAUDRATE)."""
+    import os
+    import struct
+    try:
+        ser = serial.Serial(args.port, args.baud, timeout=0.02, write_timeout=10.0,
+                            stopbits=serial.STOPBITS_TWO if args.stopbits == 2 else serial.STOPBITS_ONE)
+    except serial.SerialException as exc:
+        print(f"Cannot open {args.port}: {exc}")
+        return 2
+    sizes = [int(s) for s in str(args.sizes).split(",") if s]
+    bauds = [int(b) for b in str(args.bauds).split(",") if b] if args.bauds else [args.baud]
+    flags = 0 if args.no_echo else LT_ECHO
+    total_bad = 0
+    with ser:
+        ser.reset_input_buffer()
+        for baud in bauds:
+            if baud != ser.baudrate:
+                r = _lt_frame(ser, LT_BAUD, struct.pack("<I", baud), args.timeout)
+                if r is None or r[0] != 0:
+                    print(f"Could not switch the firmware to {baud} baud (reply {r})")
+                    return 2
+                time.sleep(0.05)
+                ser.baudrate = baud
+                time.sleep(0.05)
+                ser.reset_input_buffer()
+            info = _lt_frame(ser, LT_INFO, b"", args.timeout)
+            if info and len(info[5]) == 16:
+                bitcon, brg, framecon, fa = struct.unpack("<IIII", info[5])
+                presc = (bitcon & 0xFFF) + 1
+                ovs = ((bitcon >> 16) & 0xF) + 1
+                num, den = (brg >> 16) & 0xFFF, brg & 0xFFF
+                actual = fa / presc * num / den / ovs if den and ovs else 0
+                print(f"\n@ {baud}: fA={fa / 1e6:.3f} MHz presc={presc} num/den={num}/{den} ovs={ovs} "
+                      f"smp={(bitcon >> 24) & 0xF} med={(bitcon >> 31) & 1} -> actual {actual:.0f} baud "
+                      f"({(actual / baud - 1) * 100:+.3f} %)")
+            else:
+                print(f"\n@ {baud}: no info reply")
+            print(f"stopbits={args.stopbits} echo={'off' if args.no_echo else 'on'} chunk={args.chunk} "
+                  f"gap={args.gap * 1e3:.1f} ms pad={args.pad}, {args.count} frame(s) per size")
+            print(f"{'SIZE':>6} {'OK':>5} {'NORSP':>6} {'H2D_LOST':>9} {'H2D_CORR':>9} {'D2H_BAD':>8} "
+                  f"{'SKIPPED':>8} {'FE/PE/HWO/SWO':>16} {'KB/s':>8}")
+            for size in sizes:
+                ok = norsp = h2d_lost = h2d_corr = d2h_bad = skipped = 0
+                c0 = info[4] if info else (0, 0, 0, 0)
+                counters = c0
+                moved = 0
+                t0 = time.perf_counter()
+                for _ in range(args.count):
+                    payload = os.urandom(size)
+                    r = _lt_frame(ser, flags, payload, args.timeout, args.pad, args.chunk, args.gap)
+                    if r is None:
+                        norsp += 1
+                        time.sleep(0.3)               # let the firmware time out and resync
+                        ser.reset_input_buffer()
+                        continue
+                    status, got, csum, skp, counters, echo = r
+                    skipped += skp
+                    if status != 0 or got != size:
+                        h2d_lost += 1
+                        continue
+                    if csum != (sum(payload) & 0xFFFFFFFF):
+                        h2d_corr += 1
+                        continue
+                    if flags and echo != payload:
+                        d2h_bad += 1
+                        continue
+                    ok += 1
+                    moved += size * (2 if flags else 1)
+                dt = time.perf_counter() - t0
+                total_bad += args.count - ok
+                delta = "/".join(str(c - b) for c, b in zip(counters, c0))
+                print(f"{size:>6} {ok:>5} {norsp:>6} {h2d_lost:>9} {h2d_corr:>9} {d2h_bad:>8} {skipped:>8} "
+                      f"{delta:>16} {moved / dt / 1e3:>8.1f}")
+        if ser.baudrate != args.baud:            # leave the firmware at its build-time rate
+            _lt_frame(ser, LT_BAUD, struct.pack("<I", args.baud), args.timeout)
+    return 0 if total_bad == 0 else 2
 
 def cmd_monitor(args) -> int:
     """Dump raw bytes arriving on a port. Handy to confirm the port/bridge with a
@@ -744,6 +856,8 @@ def main() -> int:
     p_infer.add_argument("--input", default="zeros",
                          help="'zeros' | 'ones' | 'random' | path to .npy or .csv/txt of numbers")
     p_infer.add_argument("--timeout", type=float, default=2.0, help="per-message timeout in seconds")
+    p_infer.add_argument("--retries", type=int, default=2, help="resends of the input after a timeout")
+    p_infer.add_argument("--pad", type=int, default=0, help="zero bytes appended to the input (serial-only diagnostic)")
     p_infer.set_defaults(func=cmd_infer)
 
     p_bench = sub.add_parser("bench", help="stress test link + inference throughput")
@@ -752,9 +866,24 @@ def main() -> int:
     p_bench.add_argument("--baud", type=int, default=DEFAULT_BAUD, help=f"baud rate (default {DEFAULT_BAUD})")
     p_bench.add_argument("--count", type=int, default=50, help="number of inferences to run")
     p_bench.add_argument("--blob", type=int, default=262144, help="bytes for the raw link-speed test")
-    p_bench.add_argument("--pad", type=int, default=2048, help="per-input bridge-flush pad bytes (serial only)")
+    p_bench.add_argument("--pad", type=int, default=0, help="zero bytes appended to each input (serial-only diagnostic)")
+    p_bench.add_argument("--retries", type=int, default=2, help="resends per inference after a timeout")
     p_bench.add_argument("--timeout", type=float, default=2.0, help="per-inference output timeout in seconds")
     p_bench.set_defaults(func=cmd_bench)
+
+    p_lt = sub.add_parser("linktest", help="raw UART integrity test (firmware built with APP_UART_LINKTEST=1)")
+    p_lt.add_argument("--port", required=True, help="serial port, e.g. COM7 or /dev/ttyUSB0")
+    p_lt.add_argument("--baud", type=int, default=DEFAULT_BAUD, help=f"baud rate (default {DEFAULT_BAUD})")
+    p_lt.add_argument("--bauds", help="switch firmware+host through these rates, comma-separated")
+    p_lt.add_argument("--stopbits", type=int, choices=(1, 2), default=1, help="host stop bits (default 1)")
+    p_lt.add_argument("--sizes", default="16,64,256,1024,4096,8192", help="payload sizes, comma-separated")
+    p_lt.add_argument("--count", type=int, default=20, help="frames per size")
+    p_lt.add_argument("--no-echo", action="store_true", help="check host->device only (no payload echo)")
+    p_lt.add_argument("--chunk", type=int, default=0, help="write in chunks of N bytes (0 = one write)")
+    p_lt.add_argument("--gap", type=float, default=0.0, help="seconds between chunks")
+    p_lt.add_argument("--pad", type=int, default=0, help="zero bytes appended after each frame")
+    p_lt.add_argument("--timeout", type=float, default=2.0, help="response timeout in seconds")
+    p_lt.set_defaults(func=cmd_linktest)
 
     p_mon = sub.add_parser("monitor", help="dump raw bytes received on a port")
     p_mon.add_argument("--port", help="serial port, e.g. COM7 or /dev/ttyUSB0")

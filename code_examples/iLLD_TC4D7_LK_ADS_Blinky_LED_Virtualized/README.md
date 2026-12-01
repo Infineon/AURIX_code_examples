@@ -170,7 +170,7 @@ Figure below shows in green the memory regions used by this application once thi
 
 <img src="./Images/LinkerHVStandAlone.PNG" width="1300" />  
 
-##Important summary note
+## Important summary note
 
 Above table shows that no major changes to existing application are needed, except for: 
 1. Changes to **startup** (listed in point 4 of above table) 

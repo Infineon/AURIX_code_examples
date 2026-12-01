@@ -88,6 +88,8 @@ or jumper changes are required:
 
 ## Implementation
 
+The satellite PPU project is described in its own [README](../illd_tc4d7_acs_deepcraft_ml_profiler_PPU/README.md).
+
 ### Project structure
 
 The TriCore&trade; and the PPU are two separate subprojects with two separate
@@ -165,7 +167,7 @@ the compiler command line.
 | Macro | Values | As shipped | Meaning |
 | --- | --- | --- | --- |
 | *APP_MODE* | *APP_MODE_STREAM* / *APP_MODE_LOCAL* | *APP_MODE_STREAM* | Stream tensors with a host, or run the built-in samples as a host-less self-test |
-| *APP_TRANSPORT* | *APP_TRANSPORT_ETH* / *APP_TRANSPORT_UART* | *APP_TRANSPORT_ETH* | Which link carries the protocol (stream mode only) |
+| *APP_TRANSPORT* | *APP_TRANSPORT_ETH* / *APP_TRANSPORT_UART* | *APP_TRANSPORT_UART* | Which link carries the protocol (stream mode only) |
 | *APP_INFER* | *APP_INFER_TRICORE* / *APP_INFER_PPU* | *APP_INFER_PPU* | Run the model on CPU0, or offload it to the PPU |
 
 *APP_INFER* is orthogonal to the other two: the streaming protocol and the
@@ -176,9 +178,9 @@ dispatched. The combinations of *APP_MODE* and *APP_TRANSPORT* are:
   protocol runs over TCP port 14325 on FreeRTOS and lwIP, and *printf* output
   goes to the ASCLIN0 console at 115200 baud
 - **UART streaming** (*APP_MODE_STREAM* + *APP_TRANSPORT_UART*) — the protocol
-  runs as a binary stream on ASCLIN0 at 3 Mbaud, so *printf* output is redirected
-  into the protocol's *Debug Log* device instead; this variant is currently not
-  functional in this port, see the note in *app_config.h*
+  runs as a binary stream on ASCLIN0 at 3 Mbaud over the virtual COM port of the
+  on-board debugger, so *printf* output is redirected into the protocol's
+  *Debug Log* device instead; only the USB cable is needed
 - **Local self-test** (*APP_MODE_LOCAL*) — no host and no transport; the
   built-in samples are run through the model and the result is printed on the
   ASCLIN0 console at 115200 baud
@@ -249,6 +251,27 @@ priorities *UART_STREAM_TX_PRIO* (10), *UART_STREAM_RX_PRIO* (11) and
 *ascConfig.interrupt.txPriority*, *rxPriority* and *erPriority*, and they also
 decide the vector table slot each handler is placed in. The two owners of ASCLIN0
 are mutually exclusive, which is why the transport is a compile-time choice.
+
+Three details make the UART link reliable:
+
+- **Receive bit timing** — the iLLD ASC default is 4x oversampling with a single
+  sample at position 3, which samples the stop bit at its trailing edge. In the
+  back-to-back bursts the USB-UART bridge produces, the next start bit then reads
+  as a missing stop bit, and bytes are corrupted at any baud rate.
+  *uart_stream_init()* therefore uses 16x oversampling with a three-sample
+  majority vote centred in the bit (sample point 8). With the 200 MHz ASCLIN
+  clock, 3 Mbaud is generated exactly.
+- **Transmit** — *_uart_write()* uses the driver's own blocking
+  *IfxAsclin_Asc_write(..., TIME_INFINITE)*, but never passes more than the 4 KB
+  TX FIFO size per call: a single call larger than the software FIFO stalls the
+  transmitter, which the *linktest* build reproduces with blocks above 4096 bytes.
+- **Resynchronisation** — the protocol is length-delimited protobuf without any
+  further framing, so a single lost byte would desynchronise it for good.
+  *uart_stream_serve()* arms an inter-byte timeout of *APP_UART_RX_TIMEOUT_MS*
+  once a request starts arriving; a timed-out or undecodable request is
+  dropped, input is discarded until the line has been idle that long, and the
+  next request starts on a clean boundary. Framing, parity and FIFO overflow
+  errors are counted and reported on the *Debug Log* device.
 
 ### Ethernet transport
 
@@ -389,6 +412,8 @@ The remaining settings in [*PpuShared/app_config.h*](PpuShared/app_config.h):
 | *APP_ETH_IP_ADDR* / *APP_ETH_NETMASK* / *APP_ETH_GATEWAY* | 169.254.0.197 / 255.255.255.0 / 169.254.0.1 | Static address strings |
 | *APP_DEBUG_UART_BAUDRATE* | 115200 | ASCLIN0 *printf* console baud rate |
 | *APP_STREAM_UART_BAUDRATE* | 3000000 | ASCLIN0 binary protocol baud rate, UART transport |
+| *APP_UART_RX_TIMEOUT_MS* | 100 | UART transport: a gap longer than this inside a request aborts it, and the receiver resynchronises once the line has been idle this long |
+| *APP_UART_LINKTEST* | 0 | UART transport diagnostic: 1 replaces the protocol with a framed echo loop for *streaming_probe.py linktest* |
 | *APP_STREAM_TCP_PORT* | 14325 | Protocol TCP port, Ethernet transport |
 | *APP_SELFTEST_TOLERANCE* | 0.05 | Maximum absolute error for a self-test PASS on a floating-point tensor |
 | *APP_MODEL_MAX_INPUT_BYTES* / *APP_MODEL_MAX_OUTPUT_BYTES* | 8000 / 256 | Upper bounds in bytes on the model I/O, totalled across all input tensors and across all output tensors. Bytes rather than elements, because a model may mix element types and every tensor starts on a 4-byte boundary in the mailbox. They size the self-test buffers, the shared IPC buffers and the PPU VCCM staging buffers; the actual per-model sizes come from the metadata at run time |
@@ -673,12 +698,10 @@ board is unreachable although it is up.
 
 ### UART streaming
 
-This variant is currently not functional in this port.
-
-It connects over the ASCLIN0 virtual COM port of the USB connection and runs the
-protocol as a binary stream at 3 Mbaud. On-target validation in the Model
-Converter is Ethernet-only, so the link is driven with the bundled
-*tools/streaming_probe.py* helper, which needs *pyserial*:
+This is the variant as shipped. It connects over the ASCLIN0 virtual COM port of
+the USB connection and runs the protocol as a binary stream at 3 Mbaud, 8N1.
+On-target validation in the Model Converter is Ethernet-only, so the link is
+driven with the bundled *tools/streaming_probe.py* helper, which needs *pyserial*:
 
 ```powershell
 py tools\streaming_probe.py list                    # find the COM port
@@ -687,8 +710,29 @@ py tools\streaming_probe.py infer --port COM7 --input random
 py tools\streaming_probe.py bench --port COM7 --count 300
 ```
 
+The code example is working correctly when *probe* returns the same capabilities
+on every call, *infer* prints the model output, and *bench* reports all
+inferences ok with 0 failed and 0 retries. *infer* and *bench* resend an input
+after a timeout (*--retries*, default 2), pausing longer than
+*APP_UART_RX_TIMEOUT_MS* first so the firmware has resynchronised.
+
 Debug text is not sent as raw characters on this link, because that would corrupt
 the binary framing; it is streamed as the protocol's *Debug Log* device instead.
+
+To qualify the raw link itself (another kit, cable, host or baud rate), build
+with *APP_UART_LINKTEST* set to 1 and run:
+
+```powershell
+py tools\streaming_probe.py linktest --port COM7
+py tools\streaming_probe.py linktest --port COM7 --bauds 3000000,1000000,115200
+```
+
+The firmware then echoes framed random blocks and reports a checksum and its
+framing, parity and FIFO overflow counters, so losses are attributed to a
+direction. Every row should show all frames OK and 0/0/0/0 errors; on the
+reference setup this holds from 115200 baud to 3 Mbaud for blocks up to 8 KB.
+*--bauds* switches the firmware and the host through each rate at run time.
+Set *APP_UART_LINKTEST* back to 0 for normal operation.
 
 ### Local self-test
 
@@ -714,6 +758,7 @@ with a plausible cycle count and clock frequency.
 | `[ppu] inference timeout (done=0 request=0)` | The PPU image was not flashed, or the PPU faulted — see fault reporting in the PPU README |
 | Garbage inference data with no error reported | IPC layout mismatch: the two images were built from different *ppu_ipc.h* or *APP_MODEL_MAX_\** values; rebuild and flash both |
 | The self-test fails with "regenerate eval_data for this model" | The *eval_data/* vectors were exported for a different model than the one being run |
+| UART: *probe* works but *infer* / *bench* time out | Host and firmware baud rates differ, or the link drops bytes — run the *linktest* build to see where |
 
 ## References
 

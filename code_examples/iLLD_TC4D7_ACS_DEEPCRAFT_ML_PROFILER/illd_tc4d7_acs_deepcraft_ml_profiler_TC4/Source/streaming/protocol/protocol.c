@@ -430,7 +430,7 @@ static bool protocol_process_data_chunk(pb_istream_t* istream, const pb_field_t*
 
     if (stream->max_frame_count != -1 && request->frame_count > stream->max_frame_count) {
         protocol_send_error_code(PROTOCOL_STATUS_FRAME_COUNT_EXCEEDED, ostream);
-        istream->bytes_left = 0;
+        protocol_discard_data(istream);
         return true;
     }
 

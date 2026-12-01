@@ -27,7 +27,7 @@ This code example has been developed for the board KIT_A2G_TC334_LITE.
   
 ## Implementation:  
 
-###Requirements for memory testing in case of single core CPU
+### Requirements for memory testing in case of single core CPU
 When the memory is put in test mode with MTU register MEMTEST (MEMTEST.CPU0_DMEM_EN = 1), it becomes functionally unavailable and must not be accessed, for that reason CPU0 memories tests are generally run from CPU1 (or another available core) and with the CPU0 idle.
 This is not possible with a single core microcontroller like TC33x.
 To workaround this constraint, it is possible for CPU0 to run its DSPR memory test but with the condition of not accessing it while its related bits in MTU MEMTEST registers are set.
@@ -36,7 +36,7 @@ This imply that CPU0 cannot use the CSA, ISTACK, USTACK and HEAP and as a result
 
 Note: The Dcache is disabled to avoid all conflicts with cached accesses while the DSPR is in test mode.
 
-###Error Injection
+### Error Injection
 It is possible to change the type of the injected error from either a single bit error or a double bit error by changing the value of the variable "injected_error":
 - For single bit error use the value 0x1
 - For double bit error use the value 0x3
@@ -50,7 +50,7 @@ From now on any read targeting "mem_ptr" will trigger an ECC error:
 - In case a single error injected: The error will be corrected
 - In case a double error injected: The CPU will trap due to data integrity error (class 4, ID 6)
 
-###Configuring and executing the MBIST
+### Configuring and executing the MBIST
 Putting the DSPR memory in test mode (enabling the SSH of DMEM and DMEM1) will make the DSPR unavailable and so all register configurations will be managed by direct writing instead of using iLLD library functions.
 All the previous errors and alarms are cleared.
 Test range remain the default value to cover all the memory.
@@ -62,7 +62,7 @@ A typical Non destructive test (NDT) configuration is used:
 The test mode and the MBISTs are separately run for DMEM and DMEM1.
 After both MBISTs are done, the DSPR is available again to be accessed by the CPU0. 
 
-###Test results
+### Test results
 The ECCDs of DMEM and DMEM1 SSHs are checked for errors, then compared to correctable error flag and to uncorrectable error flag.
 
 The test is pass if the error flag reported by the ECCDs is in line with the type of the injected error:

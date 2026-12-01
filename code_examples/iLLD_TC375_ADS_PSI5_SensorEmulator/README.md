@@ -16,16 +16,16 @@ There are two opposing conventions for the representations of data.
 - The first of these was first published by G. E. Thomas in 1949. It specifies that for a 0 bit the signal levels will be low–high and a 1 bit the signal levels will be high–low. This is also known as Manchester II or Biphase-L code.
 - The second convention is also followed by numerous authors (e.g., William Stallings) [6] as well as by IEEE 802.4 (token bus) and lower speed versions of IEEE 802.3 (Ethernet) standards. It states that a logic 0 is represented by a high–low signal sequence and a logic 1 is represented by a low–high signal sequence.
 
-##<img src="./Images/Manchester_Encoding_Types.png" width="800" /> 
+## <img src="./Images/Manchester_Encoding_Types.png" width="800" /> 
 
-##<img src="./Images/Manchester_Encoding_example.png" width="800" /> 
+## <img src="./Images/Manchester_Encoding_example.png" width="800" /> 
 
 In this project G. E. Thomas encoding method is used and it is as follows.
 SPI MOSI outputs the Manchester encoded data. Bit '0' is encoded as '0x0F' and bit '1' is encoded as '0xF0' in **transferData()**.
 example: bits data '0001110000' is "0x0F 0x0F 0x0F 0xF0 0xF0 0xF0 0xF0 0x0F 0x0F" in Manchester encoded format.
 
 Manchester encode SPI data output on a Logic analyzer is as in the below image.
-##<img src="./Images/Waveforms.png" width="800" /> 
+## <img src="./Images/Waveforms.png" width="800" /> 
 
 note: first few bits sent on SPI MOSI are 0s in order SPI to detect the raising edge of the PSI5 frame's Start bit.
 In the above image, first two bits are Start bits S0 and S1 followed by 10 bits data '0001110000' and last bit is parity bit 1. This information is presented in the Manchester encoded format '0x0F' and '0xF0'.
@@ -38,7 +38,7 @@ In the above image, first two bits are Start bits S0 and S1 followed by 10 bits 
 ## Hardware setup 
 This code example has been developed for the board AURIX&trade; TC375 lite Kit V2.
 Connect the MOSI pin P10.3 to PSI5 RX pin P02.3
-##<img src="./Images/LiteKit_V2_Top.png" width="800" /> 
+## <img src="./Images/LiteKit_V2_Top.png" width="800" /> 
 
 ## Implementation 
 **Startup software: **
@@ -73,11 +73,11 @@ Before testing this code example:
 After code compilation and flashing the device, the following content can be observed in PSI5 register:
 -SFR -> PSI5 -> InterruptStatusRegisterA0 - RSI=1, RDI= 1, CRCI= 0 and all other fields are 0.
 -SFR -> PSI5 -> ReceiveDataRegisterLow0 - CRCI=0, CRC =1 and RD = 0x38
-##<img src="./Images/PSI5RDML0_reg.png" width="800" />
+## <img src="./Images/PSI5RDML0_reg.png" width="800" />
 
-##<img src="./Images/PSI5RDRL0_reg.png" width="800" />
+## <img src="./Images/PSI5RDRL0_reg.png" width="800" />
 
-##<img src="./Images/Waveforms_3FE_Data.png" width="800" />
+## <img src="./Images/Waveforms_3FE_Data.png" width="800" />
 
 ## Limitation
 This code example is only for 10 bits data with Parity bit and code example doesn't support data more than 10bits as it needs a CRC polynomial.
