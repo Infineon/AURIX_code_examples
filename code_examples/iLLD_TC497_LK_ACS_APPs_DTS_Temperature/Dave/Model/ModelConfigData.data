@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="ASCII"?>
+<ApplicationModel:ApplicationData xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ApplicationModel="www.infineon.com/dave/applicationmodel" xmlns:ResourceModel="http://www.infineon.com/Davex/Resource.ecore">
+  <nodes xsi:type="ApplicationModel:AppNode">
+    <resource xsi:type="ResourceModel:App" href="APPS/CLOCK/v4_1_16/CLOCK_0.app#/"/>
+  </nodes>
+  <nodes xsi:type="ApplicationModel:AppNode">
+    <resource xsi:type="ResourceModel:App" href="APPS/PRINTF_ASCLIN/v4_1_6/PRINTF_ASCLIN_0.app#/"/>
+  </nodes>
+  <nodes xsi:type="ApplicationModel:PeripheralNode">
+    <resource xsi:type="ResourceModel:Peripheral" href="HW_RESOURCES/CLOCK0/CLOCK0_0.dd#/"/>
+  </nodes>
+  <nodes xsi:type="ApplicationModel:PeripheralNode">
+    <resource xsi:type="ResourceModel:Peripheral" href="HW_RESOURCES/ASCLIN1/ASCLIN1_1.dd#/"/>
+  </nodes>
+  <nodes xsi:type="ApplicationModel:DevicePackageNode">
+    <resource xsi:type="ResourceModel:DevicePackage" href="HW_RESOURCES/DEVICEPACKAGE/DEVICEPACKAGE_0.dd#/"/>
+  </nodes>
+  <nodes xsi:type="ApplicationModel:PortNode">
+    <resource xsi:type="ResourceModel:Port" href="HW_RESOURCES/P15/P15_15.dd#/"/>
+  </nodes>
+  <nodes xsi:type="ApplicationModel:PortNode">
+    <resource xsi:type="ResourceModel:Port" href="HW_RESOURCES/P14/P14_14.dd#/"/>
+  </nodes>
+  <nodes xsi:type="ApplicationModel:PeripheralNode">
+    <resource xsi:type="ResourceModel:Peripheral" href="HW_RESOURCES/CPU0/CPU0_0.dd#/"/>
+  </nodes>
+  <nodes xsi:type="ApplicationModel:AppNode">
+    <resource xsi:type="ResourceModel:App" href="APPS/CPU_CORE/v4_1_6/CPU_CORE_0.app#/"/>
+  </nodes>
+  <nodes xsi:type="ApplicationModel:AppNode">
+    <resource xsi:type="ResourceModel:App" href="APPS/INTERRUPT_CONFIG/v4_1_6/INTERRUPT_CONFIG_0.app#/"/>
+  </nodes>
+  <nodes xsi:type="ApplicationModel:PeripheralNode">
+    <resource xsi:type="ResourceModel:Peripheral" href="HW_RESOURCES/INT0/INT0_0.dd#/"/>
+  </nodes>
+  <nodes xsi:type="ApplicationModel:PeripheralNode">
+    <resource xsi:type="ResourceModel:Peripheral" href="HW_RESOURCES/ASCLIN0/ASCLIN0_0.dd#/"/>
+  </nodes>
+  <nodes xsi:type="ApplicationModel:AppNode">
+    <resource xsi:type="ResourceModel:App" href="APPS/TIMER_STM/v4_1_6/TIMER_STM_0.app#/"/>
+  </nodes>
+  <connections xsi:type="ApplicationModel:NodeConnection" source="//@nodes.1" target="//@nodes.0"/>
+  <connections xsi:type="ApplicationModel:NodeConnection" source="//@nodes.8" target="//@nodes.0"/>
+  <connections xsi:type="ApplicationModel:NodeConnection" source="//@nodes.9" target="//@nodes.8"/>
+  <connections xsi:type="ApplicationModel:NodeConnection" source="//@nodes.12" target="//@nodes.0"/>
+  <hwConnections href="APPS/PRINTF_ASCLIN/v4_1_6/PRINTF_ASCLIN_0.app#//@connections.0"/>
+  <hwConnections href="APPS/PRINTF_ASCLIN/v4_1_6/PRINTF_ASCLIN_0.app#//@connections.1"/>
+  <hwConnections href="APPS/PRINTF_ASCLIN/v4_1_6/PRINTF_ASCLIN_0.app#//@connections.2"/>
+  <hwConnections href="APPS/PRINTF_ASCLIN/v4_1_6/PRINTF_ASCLIN_0.app#//@connections.3"/>
+  <hwConnections href="APPS/PRINTF_ASCLIN/v4_1_6/PRINTF_ASCLIN_0.app#//@connections.4"/>
+  <hwConnections href="APPS/PRINTF_ASCLIN/v4_1_6/PRINTF_ASCLIN_0.app#//@connections.5"/>
+  <hwConnections href="APPS/INTERRUPT_CONFIG/v4_1_6/INTERRUPT_CONFIG_0.app#//@connections.0"/>
+  <hwConnections href="APPS/INTERRUPT_CONFIG/v4_1_6/INTERRUPT_CONFIG_0.app#//@connections.1"/>
+  <hwConnections href="APPS/TIMER_STM/v4_1_6/TIMER_STM_0.app#//@connections.0"/>
+</ApplicationModel:ApplicationData>

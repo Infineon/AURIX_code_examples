@@ -1,0 +1,47 @@
+package Model.APPS.PRINTF_ASCLIN.v4_1_6;
+// Import statements
+import ifx.davex.app.manifest.*
+
+abstract class PRINTF_ASCLIN_GUI extends AppManifest {
+
+    /* IMPORTANT NOTE: This is an auto generated file, please do not edit manually. */
+    /* User modifications in the GUI editor will be updated here automatically.     */
+    /* Manually editing the contents of this file will corrupt the APP SDK project. */
+
+	/* Begin : UI variable section */
+	 public GTab gtab_1;
+	 public GTab gtab_2;
+	 public GInteger ginteger_db;
+	 public GCombo gcombo_baud;
+	 public GCombo gcombo_sb;
+	 public GCombo gcombo_pb;
+	 public GCombo gcombo_arx;
+	 public GCombo gcombo_atx;
+	 public GLabel glabel_baud;
+	 public GLabel glabel_db;
+	 public GLabel glabel_sb;
+	 public GLabel glabel_pb;
+	 public GLabel glabel_arx;
+	 public GLabel glabel_atx;
+
+	 public PRINTF_ASCLIN_GUI(DaveEnv daveEnv){
+
+	 gtab_1 = GTab(widgetName: "gtab_1", text: "General Settings", enabled: true, visible: true)
+	 gtab_2 = GTab(widgetName: "gtab_2", text: "Pin Settings", enabled: true, visible: true)
+	 ginteger_db = GInteger(widgetName: "ginteger_db", value: 8, minValue: 8, maxValue: 8, enabled: true, visible: true, isMandatoryValue: false)
+	 gcombo_baud = GCombo(widgetName: "gcombo_baud", options: ["9600","19200","38400","115200"], value: "115200", enabled: true, visible: true, isMandatoryValue: false)
+	 gcombo_sb = GCombo(widgetName: "gcombo_sb", options: ["1","2"], value: "1", enabled: true, visible: true, isMandatoryValue: false)
+	 gcombo_pb = GCombo(widgetName: "gcombo_pb", options: ["None","Odd","Even"], value: "None", enabled: true, visible: true, isMandatoryValue: false)
+	 gcombo_arx = GCombo(widgetName: "gcombo_arx", options: ["Tristate","Pull Up","Pull Down"], value: "Tristate", enabled: true, visible: true, isMandatoryValue: false)
+	 gcombo_atx = GCombo(widgetName: "gcombo_atx", options: ["Push Pull","Open Drain"], value: "Push Pull", enabled: true, visible: true, isMandatoryValue: false)
+	 glabel_baud = GLabel(widgetName: "glabel_baud", text: "Baudrate [bps]", enabled: true, visible: true)
+	 glabel_db = GLabel(widgetName: "glabel_db", text: "Data Bits", enabled: true, visible: true)
+	 glabel_sb = GLabel(widgetName: "glabel_sb", text: "Stop Bits", enabled: true, visible: true)
+	 glabel_pb = GLabel(widgetName: "glabel_pb", text: "Parity Bit", enabled: true, visible: true)
+	 glabel_arx = GLabel(widgetName: "glabel_arx", text: "RX Input Mode", enabled: true, visible: true)
+	 glabel_atx = GLabel(widgetName: "glabel_atx", text: "TX Output Mode", enabled: true, visible: true)
+
+
+	 }
+	/* End : UI variable section */
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="ASCII"?>
+<ResourceModel:DevicePackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ResourceModel="http://www.infineon.com/Davex/Resource.ecore" URI="http://resources/BGA292.0.0/devicepackage/0">
+  <provided xsi:type="ResourceModel:ResourceGroup" name="A17" URI="http://resources/bga292.0.0/devicepackage/0/a17">
+    <resourcesList name="pin" requiredResourceUri="http://resources/BGA292.0.0/devicepackage/0/a17_pin"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="A13" URI="http://resources/bga292.0.0/devicepackage/0/a13">
+    <resourcesList name="pin" requiredResourceUri="http://resources/BGA292.0.0/devicepackage/0/a13_pin"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="B16" URI="http://resources/bga292.0.0/devicepackage/0/b16">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/PRINTF_ASCLIN/v4_1_6/PRINTF_ASCLIN_0.app#//@hwResources.3"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/BGA292.0.0/devicepackage/0/b16_pin"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="A15" URI="http://resources/bga292.0.0/devicepackage/0/a15">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/PRINTF_ASCLIN/v4_1_6/PRINTF_ASCLIN_0.app#//@hwResources.4"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/BGA292.0.0/devicepackage/0/a15_pin"/>
+  </provided>
+</ResourceModel:DevicePackage>

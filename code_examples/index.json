@@ -15207,6 +15207,159 @@
       "isOnline": false
     },
     {
+      "title": "Blinky SCR",
+      "name": "iLLD_TC375_LK_ACS_SCR_Blinky_LED",
+      "description": "This is a simple SCR (Standby Controller) example code using LED1 on the TC375 lite Kit to show a successfully working code. The SCR RTC (Real-Time Clock) module is used to generate a periodic interrupt to toggle the port SCR_P00.4 (P33.4) output. The TriCore™ CPU is used to mirror the port line P33.4 to P00.5 which has LED1 connected on the TC375 lite Kit.",
+      "abstract": "This code example generates a periodic interrupt using the SCR RTC Module.",
+      "folder": "iLLD_TC375_LK_ACS_SCR_Blinky_LED",
+      "version": "V1.0.0",
+      "platforms": [
+        {
+          "name": "AURIX TC375 Lite Kit",
+          "id": "KIT_A2G_TC375_LITE",
+          "device_id": "TC375Tx_A-Step",
+          "supportsNewProjects": true
+        }
+      ],
+      "keywords": [
+        ""
+      ],
+      "documents": [
+        "See README.md"
+      ],
+      "subProjectNames": [
+        "iLLD_TC375_LK_ACS_SCR_Blinky_LED_SCR",
+        "iLLD_TC375_LK_ACS_SCR_Blinky_LED_TC3"
+      ],
+      "lastModified": "2026-11-26T00:00:00.000Z",
+      "isOnline": false
+    },
+    {
+      "title": "Watchdog configuration",
+      "name": "iLLD_TC467_LK_ACS_Watchdog",
+      "description": "This example shows how to initialize and service the CPU0 Watchdog.\r\nThe Watchdog is configured to trigger a reset after approximately 1.3s if not serviced.\r\nPressing the on-board button stops the Watchdog from being serviced by the CPU, which then resets the device when the Watchdog timer expires.\r\nThis example also shows how to implement logical monitoring using or without using automatic password sequencing provided by WDT. In this case if a button is pressed a wrong password is provided to WDT which then resets the device.",
+      "abstract": "The watchdog is serviced with correct password in order to prevent a reset.",
+      "folder": "iLLD_TC467_LK_ACS_Watchdog",
+      "version": "V1.0.0",
+      "platforms": [
+        {
+          "name": "AURIX TC467 Lite Kit",
+          "id": "KIT_A3G_TC467_LITE",
+          "device_id": "TC467Qx_A-Step",
+          "supportsNewProjects": true
+        }
+      ],
+      "keywords": [
+        "AURIX",
+        "SCU",
+        "WDT",
+        "Watchdog_1",
+        "system control unit",
+        "timer",
+        "watchdog"
+      ],
+      "documents": [
+        "See README.md"
+      ],
+      "subProjectNames": [],
+      "lastModified": "2026-11-10T00:00:00.000Z",
+      "isOnline": false
+    },
+    {
+      "title": "Watchdog configuration",
+      "name": "iLLD_TC487_LK_ACS_Watchdog",
+      "description": "This example shows how to initialize and service the CPU0 Watchdog.\r\nThe Watchdog is configured to trigger a reset after approximately 1.3s if not serviced.\r\nPressing the on-board button stops the Watchdog from being serviced by the CPU, which then resets the device when the Watchdog timer expires.\r\nThis example also shows how to implement logical monitoring using or without using automatic password sequencing provided by WDT. In this case if a button is pressed a wrong password is provided to WDT which then resets the device.",
+      "abstract": "The watchdog is serviced with correct password in order to prevent a reset.",
+      "folder": "iLLD_TC487_LK_ACS_Watchdog",
+      "version": "V1.0.0",
+      "platforms": [
+        {
+          "name": "AURIX TC487 Lite Kit",
+          "id": "KIT_A3G_TC487_LITE",
+          "device_id": "TC487Qx_A-Step",
+          "supportsNewProjects": true
+        }
+      ],
+      "keywords": [
+        "AURIX",
+        "SCU",
+        "WDT",
+        "Watchdog_1",
+        "system control unit",
+        "timer",
+        "watchdog"
+      ],
+      "documents": [
+        "See README.md"
+      ],
+      "subProjectNames": [],
+      "lastModified": "2026-11-10T00:00:00.000Z",
+      "isOnline": false
+    },
+    {
+      "title": "Die temperature measurement in degrees Celsius and Fahrenheit",
+      "name": "iLLD_TC497_LK_ACS_APPs_DTS_Temperature",
+      "description": "A periodic timer requests a new measurement of the internal die temperature every 2 seconds.\r\nThe measured value is converted to degrees Celsius and degrees Fahrenheit.\r\nBoth values are printed on a terminal program running on the PC.",
+      "abstract": "The die temperature is read every 2 seconds and printed in degrees Celsius and Fahrenheit on a terminal.",
+      "folder": "iLLD_TC497_LK_ACS_APPs_DTS_Temperature",
+      "version": "V1.0.0",
+      "platforms": [
+        {
+          "name": "AURIX TC497 Lite Kit",
+          "id": "KIT_A3G_TC497_LITE",
+          "device_id": "TC497Px_A-Step",
+          "supportsNewProjects": true
+        }
+      ],
+      "keywords": [
+        "AURIX",
+        "DTS",
+        "PMS",
+        "STM",
+        "ASCLIN",
+        "interrupt",
+        "temperature",
+        "printf"
+      ],
+      "documents": [
+        "See README.md"
+      ],
+      "subProjectNames": [],
+      "lastModified": "2026-11-27T00:00:00.000Z",
+      "isOnline": false
+    },
+    {
+      "title": "Watchdog configuration",
+      "name": "iLLD_TC497_LK_ACS_Watchdog",
+      "description": "This example shows how to initialize and service the CPU0 Watchdog.\r\nThe Watchdog is configured to trigger a reset after approximately 1.3s if not serviced.\r\nPressing the on-board button stops the Watchdog from being serviced by the CPU, which then resets the device when the Watchdog timer expires.\r\nThis example also shows how to implement logical monitoring using or without using automatic password sequencing provided by WDT. In this case if a button is pressed a wrong password is provided to WDT which then resets the device.",
+      "abstract": "The watchdog is serviced with correct password in order to prevent a reset.",
+      "folder": "illd_tc497_lk_acs_watchdog",
+      "version": "V1.0.0",
+      "platforms": [
+        {
+          "name": "AURIX TC497 Lite Kit",
+          "id": "KIT_A3G_TC497_LITE",
+          "device_id": "TC497Px_A-Step",
+          "supportsNewProjects": true
+        }
+      ],
+      "keywords": [
+        "AURIX",
+        "SCU",
+        "WDT",
+        "Watchdog_1",
+        "system control unit",
+        "timer",
+        "watchdog"
+      ],
+      "documents": [
+        "See README.md"
+      ],
+      "subProjectNames": [],
+      "lastModified": "2026-11-10T00:00:00.000Z",
+      "isOnline": false
+    },
+    {
       "title": "iLLD_TC4D7_ACS_DEEPCRAFT_ML_PROFILER",
       "name": "iLLD_TC4D7_ACS_DEEPCRAFT_ML_PROFILER",
       "description": "Example project for deploying, profiling and validating ONNX ML models on TriCore(TM) or PPU (with acceleration)\r\nusing the Deepcraft Model Converter (with onnx2c-ifx) tool",
@@ -15329,6 +15482,34 @@
       ],
       "subProjectNames": [],
       "lastModified": "2026-08-14T00:00:00.000Z",
+      "isOnline": false
+    },
+    {
+      "title": "Blinky LED",
+      "name": "iLLD_TC4D7_LK_ACS_SCR_Blinky_LED",
+      "description": "This project is a simple SCR code example. It is toggling a port line using the SCR RTC module generating a periodic interrupt.",
+      "abstract": "This code example generates a periodic interrupt using the SCR RTC Module.",
+      "folder": "iLLD_TC4D7_LK_ACS_SCR_Blinky_LED",
+      "version": "V1.0.0",
+      "platforms": [
+        {
+          "name": "AURIX TC4D7 Lite Kit",
+          "id": "KIT_A3G_TC4D7_LITE",
+          "device_id": "TC4D7Xx_A-Step",
+          "supportsNewProjects": true
+        }
+      ],
+      "keywords": [
+        ""
+      ],
+      "documents": [
+        "See README.md"
+      ],
+      "subProjectNames": [
+        "iLLD_TC4D7_LK_ACS_SCR_Blinky_LED_SCR",
+        "iLLD_TC4D7_LK_ACS_SCR_Blinky_LED_TC4"
+      ],
+      "lastModified": "2026-11-26T00:00:00.000Z",
       "isOnline": false
     },
     {

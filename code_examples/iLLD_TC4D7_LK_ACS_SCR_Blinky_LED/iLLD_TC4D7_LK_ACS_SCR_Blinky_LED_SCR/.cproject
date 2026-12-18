@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<?fileVersion 4.0.0?><cproject storage_type_id="org.eclipse.cdt.core.XmlProjectDescriptionStorage">
+	<storageModule moduleId="org.eclipse.cdt.core.settings">
+		<cconfiguration id="com.ifx.ads2.aurix.scr.sdcc.scrDebug.892379522">
+			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="com.ifx.ads2.aurix.scr.sdcc.scrDebug.892379522" moduleId="org.eclipse.cdt.core.settings" name="Debug">
+				<externalSettings/>
+				<extensions>
+					<extension id="org.eclipse.cdt.core.ELF" point="org.eclipse.cdt.core.BinaryParser"/>
+					<extension id="org.eclipse.cdt.core.GmakeErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
+					<extension id="org.eclipse.cdt.core.CWDLocator" point="org.eclipse.cdt.core.ErrorParser"/>
+				</extensions>
+			</storageModule>
+			<storageModule moduleId="cdtBuildSystem" version="4.0.0">
+				<configuration artifactName="${ProjName}" buildArtefactType="org.eclipse.cdt.cross.scr.buildArtefactType.scrBase" buildProperties="org.eclipse.cdt.build.core.buildArtefactType=org.eclipse.cdt.cross.scr.buildArtefactType.scrBase,org.eclipse.cdt.build.core.buildType=org.eclipse.cdt.build.core.buildType.debug" description="" id="com.ifx.ads2.aurix.scr.sdcc.scrDebug.892379522" name="Debug" parent="com.ifx.ads2.aurix.scr.sdcc.scrDebug">
+					<folderInfo id="com.ifx.ads2.aurix.scr.sdcc.scrDebug.892379522." name="/" resourcePath="">
+						<toolChain id="com.ifx.ads2.toolChain.scr.sdcc.debug.binary.728081513" name="SCR Base toolchain" superClass="com.ifx.ads2.toolChain.scr.sdcc.debug.binary">
+							<option id="com.ifx.ads2.scr.sdcc.base.toolchain.targetPath.929386228" name="Target Path" superClass="com.ifx.ads2.scr.sdcc.base.toolchain.targetPath" value="/DeviceRoot/Microcontrollers/Boards/AURIX TC4D7 Lite Kit/TC4D7Xx_A-Step" valueType="string"/>
+							<option id="com.ifx.ads2.scr.sdcc.base.toolchain.targetName.1404721944" name="Target Name" superClass="com.ifx.ads2.scr.sdcc.base.toolchain.targetName" value="TC4D7Xx_A-Step" valueType="string"/>
+							<targetPlatform archList="all" binaryParser="org.eclipse.cdt.core.ELF" id="com.ifx.ads2.scr.sdcc.targetPlatform.2056149641" isAbstract="false" name="Windows Platform" osList="win32" superClass="com.ifx.ads2.scr.sdcc.targetPlatform"/>
+							<builder buildPath="${workspace_loc:/iLLD_TC4D7_LK_ACS_SCR_Blinky_LED_SCR}/Debug" id="com.ifx.ads2.sdcc.builder.1374995031" keepEnvironmentInBuildfile="false" managedBuildOn="true" name="Gnu Make Builder" parallelBuildOn="true" parallelizationNumber="optimal" superClass="com.ifx.ads2.sdcc.builder"/>
+							<tool id="com.ifx.ads2.buildsystem.managed.tool.c.compiler.scr.sdcc.111480176" name="SDCC Compiler" superClass="com.ifx.ads2.buildsystem.managed.tool.c.compiler.scr.sdcc">
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="com.ifx.ads2.buildsystem.managed.c.compiler.scr.sdcc.include.362504280" name="Include paths" superClass="com.ifx.ads2.buildsystem.managed.c.compiler.scr.sdcc.include" useByScannerDiscovery="false" valueType="includePath">
+									<listOptionValue builtIn="false" value="../"/>
+									<listOptionValue builtIn="false" value="../Libraries"/>
+								</option>
+								<inputType id="com.ifx.ads2.buildsystem.managed.tool.c.compiler.scr.sdcc.input.2073192420" name="C" superClass="com.ifx.ads2.buildsystem.managed.tool.c.compiler.scr.sdcc.input"/>
+							</tool>
+							<tool id="com.ifx.ads2.buildsystem.managed.tool.c.assembler.scr.sdcc.1518844647" name="SDCC Assembler" superClass="com.ifx.ads2.buildsystem.managed.tool.c.assembler.scr.sdcc">
+								<inputType id="com.ifx.ads2.buildsystem.managed.tool.c.assembler.scr.sdcc.input.2101475666" name="ASM" superClass="com.ifx.ads2.buildsystem.managed.tool.c.assembler.scr.sdcc.input"/>
+							</tool>
+							<tool id="com.ifx.ads2.buildsystem.managed.tool.c.linker.scr.sdcc.1324300251" name="SDCC Linker" superClass="com.ifx.ads2.buildsystem.managed.tool.c.linker.scr.sdcc">
+								<inputType id="com.ifx.ads2.buildsystem.managed.c.linker.scr.sdcc.inputType.1661568408" superClass="com.ifx.ads2.buildsystem.managed.c.linker.scr.sdcc.inputType"/>
+							</tool>
+							<tool id="com.ifx.ads2.buildsystem.managed.tool.c.objcopy.hex.scr.sdcc.1480885625" name="SDCC Object copy Hex" superClass="com.ifx.ads2.buildsystem.managed.tool.c.objcopy.hex.scr.sdcc">
+								<option id="com.infineon.aurix.buildsystem.managed.toolchain.scr.sdcc.objectcopy.gapFill.166301491" name="Gap fill (--gap-fill)" superClass="com.infineon.aurix.buildsystem.managed.toolchain.scr.sdcc.objectcopy.gapFill" value="0x00" valueType="string"/>
+								<option id="com.infineon.aurix.buildsystem.managed.toolchain.scr.sdcc.objectcopy.padTo.1346981968" name="Pad to (--pad-to)" superClass="com.infineon.aurix.buildsystem.managed.toolchain.scr.sdcc.objectcopy.padTo" value="0xA03C7FFE" valueType="string"/>
+								<option id="com.infineon.aurix.buildsystem.managed.toolchain.scr.sdcc.objectcopy.adjustVma.1469601641" name="Adjust VMA (--adjust-vma)" superClass="com.infineon.aurix.buildsystem.managed.toolchain.scr.sdcc.objectcopy.adjustVma" value="0xA03C0000" valueType="string"/>
+							</tool>
+						</toolChain>
+					</folderInfo>
+				</configuration>
+			</storageModule>
+			<storageModule moduleId="org.eclipse.cdt.core.externalSettings"/>
+		</cconfiguration>
+	</storageModule>
+	<storageModule moduleId="cdtBuildSystem" version="4.0.0">
+		<project id="iLLD_TC4D7_LK_ACS_SCR_Blinky_LED_SCR.com.ifx.ads2.scrProject.446228950" name="SCR Application" projectType="com.ifx.ads2.scrProject"/>
+	</storageModule>
+	<storageModule moduleId="scannerConfiguration">
+		<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
+	</storageModule>
+	<storageModule moduleId="org.eclipse.cdt.core.LanguageSettingsProviders"/>
+	<storageModule moduleId="org.eclipse.cdt.core.language.mapping">
+		<project-mappings/>
+	</storageModule>
+	<storageModule moduleId="refreshScope"/>
+</cproject>

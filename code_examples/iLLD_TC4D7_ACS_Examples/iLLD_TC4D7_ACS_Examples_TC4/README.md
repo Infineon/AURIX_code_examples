@@ -24,7 +24,7 @@ It demonstrates how to write simple vectorized code and the performance gain tha
 
 This example project has to sub project: 
 - **Host project (TriCore&trade;)** — Its sole purpose is to wake up the PPU; it performs no other computation.
-- **PPU project** — Please refer to the corresponding README.
+- **PPU project** — Please refer to the corresponding [README](../iLLD_TC4D7_ACS_Examples_PPU/README.md)
 
 
 ## Hardware setup  
@@ -53,7 +53,7 @@ Bottom view of the AURIX™ TC4x7 Lite Kit V2. Used Pins are marked with a green
 
 ## Implementation
   
-Please refer to the PPU README.
+Please refer to the PPU [README](../iLLD_TC4D7_ACS_Examples_PPU/README.md)
 
 
 ## Compiling and programming

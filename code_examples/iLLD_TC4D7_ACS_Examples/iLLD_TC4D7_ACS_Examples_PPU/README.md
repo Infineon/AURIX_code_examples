@@ -8,7 +8,7 @@ It demonstrates how to write simple vectorized code and the performance gain tha
 **Introduction**    
 The following kernels/examples demonstrate practical use cases and a straightforward approach to writing vectorized SIMD implementations alongside scalar reference code for correctness verification. Each kernel includes performance measurements comparing scalar vs. vectorized execution, highlighting the speedup achieved through SIMD parallelism (Please see the image below).
 
-Note that the purpose of Tricore is to wake up the PPU; it performs no other computation.
+Note that the purpose of Tricore is to wake up the PPU; it performs no other computation. Please refer to [README](../iLLD_TC4D7_ACS_Examples_TC4/README.md)
 
 ## Implementation
 

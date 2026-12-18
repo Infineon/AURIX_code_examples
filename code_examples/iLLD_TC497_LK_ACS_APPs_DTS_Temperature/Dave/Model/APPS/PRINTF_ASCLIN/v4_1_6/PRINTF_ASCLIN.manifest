@@ -1,0 +1,193 @@
+package Model.APPS.PRINTF_ASCLIN.v4_1_6;
+// Import statements
+import ifx.davex.app.manifest.*
+
+/*************** Revision History **********************************************
+ Version      Date          Description
+ 4.0.2        12-Sep-2025   - Initial version
+ 4.0.4        15-Sep-2025   - License and Copyright update
+ 4.1.2        23-Mar-2026   - Added support for TC4x
+ 4.1.4        22-May-2026   - Restrict TC4 support to TC4Dx and TC48x series
+ 4.1.6        29-Jul-2026   - Support to all TC4 devices
+ *******************************************************************************/
+
+class  PRINTF_ASCLIN extends PRINTF_ASCLIN_GUI
+{
+	/* Note  : Following APP properties are mandatory and important */
+
+	/* Begin : APP property section */
+
+	/**
+	 * APP version
+	 * Format: a string with three digit separated by a dot.
+	 */
+	def version            = '4.1.6'
+
+	/**
+	 * APP categories declaration.
+	 * It is list of strings. Subcategories are separated by slash.
+	 * No limits on number of categories and subcategories depth.
+	 */
+	def categoriesDescription = ["Communication"]
+
+	/**
+	 * Minimum DAVE version required for this APP.
+	 *
+	 * It is string with three digit separated by a dot.
+	 */
+	def minDaveVersion           = '4.2.4'
+
+	/**
+	 * Keywords used by search feature in APPs selection view
+	 *
+	 * It is a list of string.
+	 */
+	def keywords      = ['printf', 'scanf', 'stdio', 'ASCLIN', 'uart']
+
+	/**
+	 * softwareIDs is used to declare which devices are compatible with this APP.
+	 * It is a map with key a string containing a pattern that shall match the SW id of
+	 * the device and as value the minimal version of the APP.
+	 */
+
+	def softwareIDs       = [
+		"TC3.*.*.*":"1.0.0",
+		"TC4.*.*.*":"1.0.0"]
+
+	/**
+	 * Singleton property:
+	 * When it is true the APP can be instantiated only once.
+	 */
+	def singleton     = true
+
+	/**
+	 * initProvider property
+	 * It shall be true to add a call to <AppName>_Init()
+	 */
+	def initProvider  = true
+
+	/**
+	 * Deprecated APP
+	 * Set it to true to indicate that the APP shall be not used for new projects.
+	 */
+	def deprecated    = false
+
+	/**
+	 * Sharable property.
+	 * It shall be true to allows multiple APPs to require the same instance of this APP.
+	 */
+	def sharable      = false
+
+	/**
+	 *  APP function description.
+	 */
+	def description = "This APP provides printf() and scanf() functionality using ASCLIN module"
+
+	/* End   : APP property section */
+
+	/* Begin : User APP property section */
+	/* Required App */
+	MRequiredApp appres_clock								// CLOCK App
+
+	/* Required resource groups */
+	MVirtualResourceGroup hwres_asclin_channel           	// ASCLIN channel hardware resource
+	MVirtualResourceGroup hwres_port_pin_atx				// ASCLIN output data signal pad resource
+	MVirtualResourceGroup hwres_port_pin_arx				// ASCLIN input data signal pad resource
+
+	/* Required virtual signals */
+	MVirtualSignal vs_asclin_atx							// ASCLIN Transmit output
+	MVirtualSignal vs_asclin_atx_pad						// pad for atx
+	MVirtualSignal vs_asclin_arx							// ASCLIN Receive input
+	MVirtualSignal vs_asclin_arx_pad						// pad for arx
+
+	/* Additional info used in code generation */
+	GString gstring_detail = GString()						// Variable to hold the calculated baudrate parameters
+	GString gstring_device_series = GString()				// Family string ("TC3" or "TC4")
+	
+	/* End   : User APP property section */
+
+	/* Begin : APP Constructor */
+	public PRINTF_ASCLIN(DaveEnv daveEnv)
+	{
+		String dev_series = daveEnv.project.selectedDevice.deviceId.softwareId.split("\\.")[0]
+		gstring_device_series.value = dev_series
+
+		/* -------------------------------------------------------------- */
+		/* ------------ Hardware resource consumption block ------------- */
+		/* -------------------------------------------------------------- */
+		hwres_asclin_channel = MVirtualResourceGroup("Channel", ["peripheral", "asclin", "*", "asclin"])
+		hwres_port_pin_atx = MVirtualResourceGroup("TX pin", ["port" , "p" , "*" , "pad" , "*"])
+		hwres_port_pin_arx = MVirtualResourceGroup("RX pin", ["port" , "p" , "*" , "pad" , "*"])
+		vs_asclin_atx = MVirtualSignal(hwres_asclin_channel, "TX", "atx", true, true)
+		@AddPin(pinDisplayName = 'TX pin')
+		vs_asclin_atx_pad =  MVirtualSignal(hwres_port_pin_atx, "TX pin", "pad", true, true)
+		vs_asclin_arx = MVirtualSignal(hwres_asclin_channel, "RX", "arx", true, true)
+		@AddPin(pinDisplayName = 'RX pin')
+		vs_asclin_arx_pad =  MVirtualSignal(hwres_port_pin_arx, "RX pin", "pad", true, true)
+
+		addConnectionConstraint(vs_asclin_atx, vs_asclin_atx_pad, true)
+		addConnectionConstraint(vs_asclin_arx_pad, vs_asclin_arx, true)
+
+		/* -------------------------------------------------------------- */
+		/* -------------- Required APP ---------------------------------- */
+		/* -------------------------------------------------------------- */
+		appres_clock = MRequiredApp("CLOCK", "CLOCK APP", RSHARABLE, "4.1.2")
+
+		gstring_detail.value = MF({
+			float error_ratio = 0.04
+			float source_freq = appres_clock.getVal(["gfloat_fASCLINF", "value"]) * 1000 * 1000
+			int candidate_p = 0
+			int candidate_d, candidate_n, candidate_o
+			int ovs = 4
+			float fOvs = Float.parseFloat(gcombo_baud.value) * (float)ovs
+			for (int prescaler = 1; prescaler <= 4096; prescaler++) {
+				float fPD = source_freq / prescaler
+				if (fPD >= fOvs) {
+					float ideal_divider = fOvs / fPD
+					for (int denominator = 1; denominator <= 4095; denominator++) {
+						int n1 = (int)(ideal_divider * (float)denominator)
+						int n2 = n1 + 1
+						float v1 = (float)n1 / (float)denominator
+						float v2 = (float)n2 / (float)denominator
+						if (v1 == ideal_divider) {
+							return "P: " + prescaler.toString() + ", N: " + n1.toString() + ", D: " + denominator.toString() + ", O: " + ovs.toString()
+						}
+						else if (v2 == ideal_divider) {
+							return "P: " + prescaler.toString() + ", N: " + n2.toString() + ", D: " + denominator.toString() + ", O: " + ovs.toString()
+						}
+						if ((Math.abs(v1 - ideal_divider) / ideal_divider) < error_ratio) {
+							error_ratio = Math.abs(v1 - ideal_divider) / ideal_divider
+							candidate_p = prescaler
+							candidate_d = denominator
+							candidate_n = n1
+							candidate_o = ovs
+						}
+						if ((Math.abs(v2 - ideal_divider) / ideal_divider) < error_ratio) {
+							error_ratio = Math.abs(v2 - ideal_divider) / ideal_divider
+							candidate_p = prescaler
+							candidate_d = denominator
+							candidate_n = n2
+							candidate_o = ovs
+						}
+					}
+				}
+			}
+			if (candidate_p == 0) {
+				return ""
+			}
+			return "P: " + candidate_p.toString() + " N: " + candidate_n.toString() + " D: " + candidate_d.toString() + " O: " + candidate_o.toString()
+		}, String)
+	}
+	/* End   : APP Constructor */
+
+	/* Begin : File Generation */
+	def generateFiles()
+	{
+		copy("printf_asclin.c", "printf_asclin.c")
+		copy("printf_asclin.h", "printf_asclin.h")
+		generate("printf_asclin_confc.tmpl", "printf_asclin_conf.c")
+		generate("printf_asclin_confh.tmpl", "printf_asclin_conf.h")
+		generate("printf_asclin_privatec.tmpl", "printf_asclin_private.c")
+	}
+	/* End   : File Generation */
+}

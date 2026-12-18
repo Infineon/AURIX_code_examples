@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="ASCII"?>
+<ResourceModel:Peripheral xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ResourceModel="http://www.infineon.com/Davex/Resource.ecore" URI="http://resources/44.0.1/peripheral/asclin/0" description="" baseAddress="0xF02C0000">
+  <provided xsi:type="ResourceModel:ResourceGroup" name="asclin" URI="http://resources/44.0.1/peripheral/asclin/0/asclin">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/PRINTF_ASCLIN/v4_1_6/PRINTF_ASCLIN_0.app#//@hwResources.0"/>
+    <resourcesList name="clc" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/clc"/>
+    <resourcesList name="ocs" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/ocs"/>
+    <resourcesList name="id" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/id"/>
+    <resourcesList name="iocr" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/iocr"/>
+    <resourcesList name="txfifocon" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/txfifocon"/>
+    <resourcesList name="rxfifocon" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/rxfifocon"/>
+    <resourcesList name="bitcon" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/bitcon"/>
+    <resourcesList name="framecon" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/framecon"/>
+    <resourcesList name="datcon" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/datcon"/>
+    <resourcesList name="brg" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/brg"/>
+    <resourcesList name="brd" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/brd"/>
+    <resourcesList name="lincon" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/lincon"/>
+    <resourcesList name="linbtimer" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/linbtimer"/>
+    <resourcesList name="linhtimer" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/linhtimer"/>
+    <resourcesList name="flags" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/flags"/>
+    <resourcesList name="flagsset" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/flagsset"/>
+    <resourcesList name="flagsclear" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/flagsclear"/>
+    <resourcesList name="flagsenable" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/flagsenable"/>
+    <resourcesList name="csr" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/csr"/>
+    <resourcesList name="txdata" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/txdata"/>
+    <resourcesList name="txdata0" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/txdata0"/>
+    <resourcesList name="txdata1" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/txdata1"/>
+    <resourcesList name="txdata2" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/txdata2"/>
+    <resourcesList name="txdata3" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/txdata3"/>
+    <resourcesList name="txdata4" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/txdata4"/>
+    <resourcesList name="txdata5" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/txdata5"/>
+    <resourcesList name="txdata6" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/txdata6"/>
+    <resourcesList name="txdata7" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/txdata7"/>
+    <resourcesList name="rxdata" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/rxdata"/>
+    <resourcesList name="rxdata0" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/rxdata0"/>
+    <resourcesList name="rxdata1" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/rxdata1"/>
+    <resourcesList name="rxdata2" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/rxdata2"/>
+    <resourcesList name="rxdata3" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/rxdata3"/>
+    <resourcesList name="rxdata4" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/rxdata4"/>
+    <resourcesList name="rxdata5" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/rxdata5"/>
+    <resourcesList name="rxdata6" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/rxdata6"/>
+    <resourcesList name="rxdata7" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/rxdata7"/>
+    <resourcesList name="rxdatad" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/rxdatad"/>
+    <resourcesList name="iocr_alti" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/iocr/alti"/>
+    <resourcesList name="iocr_cts" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/iocr/cts"/>
+    <resourcesList name="global" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/asclin_global"/>
+    <resourcesList name="tx_int" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/asclin_tx_int"/>
+    <resourcesList name="trig" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/asclin_trig"/>
+    <resourcesList name="aslso" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/asclin_aslso"/>
+    <resourcesList name="arts" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/asclin_arts"/>
+    <resourcesList name="asclk" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/asclin_asclk"/>
+    <resourcesList name="acts" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/asclin_acts"/>
+    <resourcesList name="rx_int" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/asclin_rx_int"/>
+    <resourcesList name="err_int" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/asclin_err_int"/>
+    <resourcesList name="atx" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/asclin_atx"/>
+    <resourcesList name="arx" requiredResourceUri="http://resources/44.0.1/peripheral/asclin/0/asclin_arx"/>
+  </provided>
+  <provided xsi:type="ResourceModel:RegisterParameter" name="IOCR" URI="http://resources/44.0.1/peripheral/asclin/0/iocr" value="00000000" toolTipHelpDescription="Input and output control register" defaultValue="00000000" addressOffset="0x00000100" resetValue="00000000" resetMask="0x00000000">
+    <bitFields name="ALTI" URI="http://resources/44.0.1/peripheral/asclin/0/iocr/alti" value="00000000" toolTipHelpDescription="Alternate Input Select" defaultValue="00000000" startPos="0" stopPos="2" accessPermission="rw" maxValue="7" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b0" description="Alternate Input A selected"/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b1" description="Alternate Input B selected"/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b10" description="Alternate Input C selected"/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b11" description="Alternate Input D selected"/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b100" description="Alternate Input E selected"/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b101" description="Alternate Input F selected"/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b110" description="Alternate Input G selected"/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b111" description="Alternate Input H selected"/>
+    </bitFields>
+    <bitFields name="DEPTH" URI="http://resources/44.0.1/peripheral/asclin/0/iocr/depth" value="00000000" toolTipHelpDescription="Digital Glitch Filter Depth" defaultValue="00000000" startPos="4" stopPos="9" accessPermission="rw" maxValue="63" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b0" description="off, default"/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b1" description="1"/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b111111" description="63"/>
+    </bitFields>
+    <bitFields name="CTS" URI="http://resources/44.0.1/peripheral/asclin/0/iocr/cts" value="00000000" toolTipHelpDescription="CTS Select" defaultValue="00000000" startPos="16" stopPos="17" accessPermission="rw" maxValue="3" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b0" description="ACTSA"/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b1" description="ACTSB"/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b10" description="ACTSC"/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b11" description="ACTSD"/>
+    </bitFields>
+    <bitFields name="RCPOL" URI="http://resources/44.0.1/peripheral/asclin/0/iocr/rcpol" value="00000000" toolTipHelpDescription="RTS CTS Polarity" defaultValue="00000000" startPos="25" stopPos="25" accessPermission="rw" maxValue="1" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b0" description="Active high"/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b1" description="Active low"/>
+    </bitFields>
+    <bitFields name="CPOL" URI="http://resources/44.0.1/peripheral/asclin/0/iocr/cpol" value="00000000" toolTipHelpDescription="Clock Polarity in Synchronous Mode" defaultValue="00000000" startPos="26" stopPos="26" accessPermission="rw" maxValue="1" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b0" description="Idle low"/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b1" description="Idle high"/>
+    </bitFields>
+    <bitFields name="SPOL" URI="http://resources/44.0.1/peripheral/asclin/0/iocr/spol" value="00000000" toolTipHelpDescription="Slave Polarity in Synchronous Mode" defaultValue="00000000" startPos="27" stopPos="27" accessPermission="rw" maxValue="1" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b0" description="Idle low"/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b1" description="Idle high"/>
+    </bitFields>
+    <bitFields name="LB" URI="http://resources/44.0.1/peripheral/asclin/0/iocr/lb" value="00000000" toolTipHelpDescription="Loop Back Mode" defaultValue="00000000" startPos="28" stopPos="28" accessPermission="rw" maxValue="1" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b0" description="Disabled"/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b1" description="Enabled"/>
+    </bitFields>
+    <bitFields name="CTSEN" URI="http://resources/44.0.1/peripheral/asclin/0/iocr/ctsen" value="00000000" toolTipHelpDescription="Input Signal CTS Enable" defaultValue="00000000" startPos="29" stopPos="29" accessPermission="rw" maxValue="1" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b0" description="Disabled"/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b1" description="Enabled"/>
+    </bitFields>
+    <bitFields name="RXM" URI="http://resources/44.0.1/peripheral/asclin/0/iocr/rxm" value="00000000" toolTipHelpDescription="Receive Monitor" defaultValue="00000000" startPos="30" stopPos="30" accessPermission="rh" maxValue="1" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b0" description="Current signal is low."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b1" description="Current signal is high."/>
+    </bitFields>
+    <bitFields name="TXM" URI="http://resources/44.0.1/peripheral/asclin/0/iocr/txm" value="00000000" toolTipHelpDescription="Transmit Monitor" defaultValue="00000000" startPos="31" stopPos="31" accessPermission="rh" maxValue="1" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b0" description="Current signal is low."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b1" description="Current signal is high."/>
+    </bitFields>
+  </provided>
+  <provided xsi:type="ResourceModel:BitField" name="ALTI" URI="http://resources/44.0.1/peripheral/asclin/0/iocr/alti" value="00000000" toolTipHelpDescription="Alternate Input Select" defaultValue="00000000" startPos="0" stopPos="2" accessPermission="rw" maxValue="7" minValue="0">
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b0" description="Alternate Input A selected"/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b1" description="Alternate Input B selected"/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b10" description="Alternate Input C selected"/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b11" description="Alternate Input D selected"/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b100" description="Alternate Input E selected"/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b101" description="Alternate Input F selected"/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b110" description="Alternate Input G selected"/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b111" description="Alternate Input H selected"/>
+  </provided>
+  <provided xsi:type="ResourceModel:BitField" name="CTS" URI="http://resources/44.0.1/peripheral/asclin/0/iocr/cts" value="00000000" toolTipHelpDescription="CTS Select" defaultValue="00000000" startPos="16" stopPos="17" accessPermission="rw" maxValue="3" minValue="0">
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b0" description="ACTSA"/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b1" description="ACTSB"/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b10" description="ACTSC"/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="0b11" description="ACTSD"/>
+  </provided>
+  <addressBlock offset="0x0" size="0x0100" usage="registers"/>
+</ResourceModel:Peripheral>
